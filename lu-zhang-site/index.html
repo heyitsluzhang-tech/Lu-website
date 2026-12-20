@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lu Zhang</title>
+<meta name="description" content="Lu Zhang: growth, community and side quests. Step into the photobooth.">
+<meta property="og:title" content="Lu Zhang">
+<meta property="og:description" content="Step into the photobooth, then scroll for the side quests.">
+<meta property="og:image" content="/assets/photo-strips.jpg">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Courier+Prime:wght@400;700&amp;family=Nanum+Pen+Script&amp;display=swap">
+<style>
+body{margin:0;background:#77736C}
+a{color:#151412}a:hover{color:#000}
+.k{cursor:pointer;transition:transform .09s,box-shadow .09s}
+.k:active{transform:translateY(5px);box-shadow:0 0 0 #151412!important}
+:focus-visible{outline:3px solid #2F4E8C;outline-offset:3px}
+.curtain{transition:transform .7s cubic-bezier(.6,0,.2,1)}
+.dev{animation:dev 2.6s ease-out}
+@keyframes dev{from{filter:brightness(2.6) contrast(.4);transform:translateY(-18px)}}
+.flash{transition:opacity .12s}
+@media(max-width:900px){.mems{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}.mem{position:static!important}}
+@media(prefers-reduced-motion:reduce){.curtain,.k,.flash{transition:none}.dev{animation:none}}
+</style>
+
+<style>[hidden]{display:none!important}@media(max-width:700px){footer>svg[style*="left: 8%"],footer>span[style*="position: absolute"]{display:none}}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+</head>
+<body>
+
+<div style="font-family: 'Courier Prime', monospace; color: #151412; position: relative; overflow-x: hidden">
+<section aria-label="Photo booth" style="min-height: min(100vh, 900px); box-sizing: border-box; padding: 24px clamp(16px, 4vw, 56px) 72px; background: linear-gradient(#7B776F, #6F6B64); display: flex; flex-direction: column; position: relative">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; color: #F6F5F2"><span style="font: 800 30px 'Big Shoulders Display', sans-serif; margin-right: auto">LU ZHANG</span><a href="#journey" style="color: #F6F5F2; font-size: 17px; padding: 10px 0">Journey</a><a href="#viral" style="color: #F6F5F2; font-size: 17px; padding: 10px 0">Viral</a><a href="#hi" style="color: #F6F5F2; font-size: 17px; padding: 10px 0">Say hi</a></nav>
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px 56px; padding-top: 12px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 260px; color: #F6F5F2">
+<h1 style="margin: 0; font: 400 58px/0.9 'Nanum Pen Script', cursive">Step in. Ready.<br>Get set. Snap.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.45">Press start or pull the curtain. The booth asks for your camera. Don't worry nothing leaves on your browser.</p>
+<div id="noteWrap" hidden><p id="note" style="margin: 0; font: 400 30px/1 'Nanum Pen Script', cursive; color: #F4E59A"></p></div></div>
+<div style="position: relative; width: min(410px, 86vw); aspect-ratio: 500 / 660; container-type: inline-size; flex: none">
+<div style="position: absolute; left: 30%; top: 12%; width: 3%; height: 4%; background: #8E8C87"></div><div style="position: absolute; right: 30%; top: 12%; width: 3%; height: 4%; background: #8E8C87"></div>
+<div style="position: absolute; left: 14%; right: 14%; top: 0; height: 13%; box-sizing: border-box; border: 1.4cqw solid #8E8C87; background: #FDFCF8; box-shadow: 0 0 7cqw rgba(255,252,236,.6); display: flex; align-items: center; justify-content: center; font: 800 8.4cqw/1 'Big Shoulders Display', sans-serif; letter-spacing: .08em; color: #151412; white-space: nowrap">LU ZHANG</div>
+<div style="position: absolute; left: 0; right: 0; top: 15.5%; bottom: 0; box-sizing: border-box; background: linear-gradient(90deg, #B6B5B0, #DCDBD6 28%, #C6C5C0 58%, #E3E2DD 84%, #BAB9B4); border: 0.6cqw solid #9A9893; box-shadow: 0 3cqw 5cqw -2cqw rgba(0,0,0,.5)">
+<div style="position: absolute; left: 49%; right: 5%; top: 6%; bottom: 0; box-sizing: border-box; border: 1.6cqw solid #A6A49F; border-bottom: 0; overflow: hidden; background: #262B21">
+<video id="booth-cam" muted playsinline style="position: absolute; left: 0; top: 0; width: 100%; height: 78%; object-fit: cover; transform: scaleX(-1); filter: grayscale(1) contrast(1.4); display: none"></video>
+<img id="lastImg" hidden alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 78%; object-fit: cover">
+<div aria-live="polite" style="position: absolute; left: 0; right: 0; top: 0; height: 78%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #FDFCF8; text-shadow: 0 0 2cqw rgba(0,0,0,.6); pointer-events: none"><span style="font: 800 24cqw/1 'Big Shoulders Display', sans-serif" id="count"></span><span style="font: 700 max(12px, 3.2cqw) 'Courier Prime', monospace" id="shotLabel"></span></div>
+<div class="flash" aria-hidden="true" style="position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none" id="flash"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: repeating-conic-gradient(#E6E5E0 0 25%, #1C1C1A 0 50%) 0 0 / 7cqw 7cqw"></div>
+<button class="curtain" id="curtain" type="button" data-act="start" aria-label="Pull the curtain and take four photos" style="position: absolute; left: 0; right: 0; top: 0; height: 78%; border: 0; padding: 0; cursor: pointer; background: repeating-linear-gradient(90deg, #39441A 0, #66772E 2.4cqw, #A5B65A 3.5cqw, #5B6A27 5.3cqw, #39441A 7.2cqw); box-shadow: inset 0 3cqw 3cqw -2cqw rgba(0,0,0,.6), inset 0 -1.5cqw 2cqw -1cqw rgba(0,0,0,.5); transform: translateX(0)"></button>
+</div>
+<div style="position: absolute; left: 6%; width: 37%; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center">
+<div style="margin-top: 22%; width: 100%; box-sizing: border-box; background: #FDFCF8; border: 1cqw solid #A6A49F; border-radius: 2cqw; padding: 3cqw 2cqw; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw">
+<span style="font: 700 max(10px, 2.6cqw) 'Courier Prime', monospace; letter-spacing: .3em">PHOTO</span><span style="font: 800 6.2cqw/0.9 'Big Shoulders Display', sans-serif; letter-spacing: .06em">AUTOMAT</span>
+<div style="display: flex; align-items: center; gap: 1.6cqw"><div style="width: 4.2cqw; height: 13cqw; background: #2E2F2C; border: 0.5cqw solid #FBFAF6; outline: 1px solid #9D9B96"></div><div style="width: 4.2cqw; height: 13cqw; background: #2E2F2C; border: 0.5cqw solid #FBFAF6; outline: 1px solid #9D9B96"></div><div style="width: 4.2cqw; height: 13cqw; background: #2E2F2C; border: 0.5cqw solid #FBFAF6; outline: 1px solid #9D9B96"></div><span style="font: 800 5cqw 'Big Shoulders Display', sans-serif; padding: 0 1cqw">4</span></div></div>
+<div style="margin-top: 17%; background: #F1F0EB; border: 0.5cqw solid #9A9893; padding: 1cqw 2.4cqw; font: 700 max(10px, 2.5cqw) 'Courier Prime', monospace; letter-spacing: .16em">PRESS TO START</div>
+<div aria-hidden="true" style="width: 0; height: 0; border-left: 1.4cqw solid transparent; border-right: 1.4cqw solid transparent; border-top: 1.8cqw solid #151412; margin: 1.6cqw 0 2.4cqw"></div>
+<button class="k" id="startBtn" type="button" data-act="start" style="width: 84%; min-height: 44px; height: 11cqw; border-radius: 999px; border: 0.4cqw solid #151412; background: #FBFAF6; color: #151412; font: 400 max(15px, 5.4cqw) 'Courier Prime', monospace; box-shadow: 0 1.4cqw 0 #151412">start</button>
+<div style="margin-top: auto; margin-bottom: 9%; width: 70%; display: flex; flex-direction: column; align-items: center; gap: 1.4cqw"><div style="width: 100%; height: 2.4cqw; border-radius: 2cqw; background: #1A1A18; box-shadow: inset 0 0.6cqw 0.6cqw #000"></div><span style="font: 700 max(10px, 2.3cqw) 'Courier Prime', monospace; letter-spacing: .2em">STRIPS</span></div>
+</div></div></div>
+<div style="width: 210px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+<div id="buildWrap" hidden><div aria-label="Your strip, filling up" style="width: 150px; background: #0E0E0D; padding: 10px 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 26px -10px rgba(0,0,0,.6); transform: rotate(2deg)">
+<div style="aspect-ratio: 6 / 5; background: #2A2A28; overflow: hidden"><img class="dev slotImg" hidden alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div><div style="aspect-ratio: 6 / 5; background: #2A2A28; overflow: hidden"><img class="dev slotImg" hidden alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div><div style="aspect-ratio: 6 / 5; background: #2A2A28; overflow: hidden"><img class="dev slotImg" hidden alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div><div style="aspect-ratio: 6 / 5; background: #2A2A28; overflow: hidden"><img class="dev slotImg" hidden alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
+<span style="color: #F6F5F2; text-align: center; font: 800 15px 'Big Shoulders Display', sans-serif; letter-spacing: .18em; padding-top: 4px">LU ZHANG</span></div></div>
+<div id="waitWrap"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; color: #F6F5F2"><svg viewBox="0 0 120 60" aria-hidden="true" style="width: 110px"><path d="M112 40 C80 60 40 50 14 22 M14 22 L16 44 M14 22 L36 22" fill="none" stroke="#F6F5F2" stroke-width="3.5" stroke-linecap="round"></path></svg><span style="font: 400 34px/0.95 'Nanum Pen Script', cursive; text-align: center" id="waitText">your strip lands here</span></div></div>
+<div id="doneWrap" hidden style="display: flex; flex-direction: column; align-items: center; gap: 18px"><img class="dev" id="stripImg" alt="Your photo strip: four black and white photos" style="width: 190px; display: block; box-shadow: 0 16px 26px -10px rgba(0,0,0,.6); transform: rotate(2deg)">
+<button class="k" type="button" data-act="download" style="min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #151412; background: #FBFAF6; color: #151412; font: 700 16px 'Courier Prime', monospace; box-shadow: 0 5px 0 #151412">Download strip</button>
+<button type="button" data-act="start" style="min-height: 44px; border: 0; background: transparent; color: #F6F5F2; font: 400 16px 'Courier Prime', monospace; text-decoration: underline; cursor: pointer">Take another</button></div>
+</div></div></section>
+<section id="journey" style="overflow: hidden; padding: 96px clamp(20px, 5vw, 80px) 110px; background-color: #F6F5F2; background-image: repeating-linear-gradient(0deg, rgba(40,36,30,.028) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(40,36,30,.022) 0 1px, transparent 1px 6px); box-sizing: border-box; position: relative">
+<svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; left: 4%; top: 40px; width: 54px; transform: rotate(-12deg)"><path d="M60 10 L72 48 L112 48 L80 72 L92 110 L60 86 L28 110 L40 72 L8 48 L48 48 Z" fill="none" stroke="#151412" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; left: 8%; top: 110px; width: 30px; transform: rotate(20deg)"><path d="M60 10 L72 48 L112 48 L80 72 L92 110 L60 86 L28 110 L40 72 L8 48 L48 48 Z" fill="none" stroke="#151412" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; right: 5%; top: 70px; width: 120px; transform: rotate(-24deg)"><path d="M8 60 L30 60 M30 60 C50 30 80 30 96 60 C80 90 50 90 30 60 M96 60 L116 40 L116 80 Z M50 42 L50 78 M64 38 L64 82 M78 42 L78 78" fill="none" stroke="#151412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; right: 3%; bottom: 80px; width: 90px"><path d="M70 8 C40 10 30 40 40 52 L28 66 L40 70 C34 84 44 96 60 92 L64 112 M52 40 C56 36 62 36 64 40" fill="none" stroke="#151412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; left: 3%; bottom: 60px; width: 140px"><path d="M10 60 C20 20 40 100 55 60 C70 20 90 100 110 60" fill="none" stroke="#151412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="position: relative; max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 64px">
+<div style="display: flex; flex-direction: column; gap: 36px">
+<h2 style="margin: 0; font: 400 clamp(40px, 4.4vw, 62px)/1.02 'Nanum Pen Script', cursive; color: #151412; text-wrap: balance">A year ago, I didn't know what AI B2B SaaS was. Since then I've:</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 36px; font: 400 clamp(30px, 2.7vw, 38px)/1.02 'Nanum Pen Script', cursive; color: #151412">
+<li style="display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #151412; padding-top: 14px; transform: rotate(-0.8deg)">done growth for a YC unicorn in SF</li>
+<li style="display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #151412; padding-top: 14px; transform: rotate(0.6deg); font-size: 38px">joined the OpenAI ChatGPT Lab &amp; codex ambassador</li>
+<li style="display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #151412; padding-top: 14px; transform: rotate(-0.4deg)">hosted &amp; assisted 10+ YC events in SF</li>
+<li style="display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #151412; padding-top: 14px; transform: rotate(0.9deg)">sourced students founders for a16z &amp; Pear VC</li>
+</ul></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 44px 40px; align-items: start">
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: #DCCBA5; color: #151412; transform: rotate(-1.4deg)"><div aria-hidden="true" style="position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 3px double #A8332B; color: #A8332B; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 12px/1.1 'Courier Prime', monospace; letter-spacing: .06em; mix-blend-mode: multiply; opacity: .82; right: 18px; top: 14px; transform: rotate(14deg)">YC<br>BACKED</div>
+<span style="font: 700 13px 'Courier Prime', monospace; letter-spacing: .14em">Employment record</span><div style="display: flex; align-items: flex-end; gap: 10px"><h3 style="margin: 0; overflow-wrap: anywhere; font: 800 40px/0.95 'Big Shoulders Display', sans-serif; letter-spacing: .01em">Corgi</h3><img src="assets/corgi.png" alt="Corgi logo" style="width: 38px; height: 40px; object-fit: contain; display: block"></div><span style="font: 700 17px 'Courier Prime', monospace">Growth and community</span>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace">Produced and published 8 Corgi times issues. Posted on x hosted events, and stablished partnerships.</p><span style="font: 400 14px 'Courier Prime', monospace">[June 2026 to Sept 2026]</span></article>
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: #EEE3A0; color: #151412; transform: rotate(1.1deg); margin-top: 26px">
+<span style="font: 700 13px 'Courier Prime', monospace; letter-spacing: .14em; text-align: center; font-size: 18px; letter-spacing: .3em">OpenAI Product Lab</span><div style="border-top: 2px solid #151412; border-bottom: 1px solid #151412; height: 3px"></div>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: .04em">OpenAI picked about 46 students nationally <br>(I am one of them)&nbsp;<br>Product testing GPT Features</p><span style="font: 400 14px 'Courier Prime', monospace">[March 2026 - Present]</span></article>
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: radial-gradient(circle at 0 50%, transparent 14px, #FBFAF6 15px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 14px, #FBFAF6 15px) right / 51% 100% no-repeat; color: #151412; transform: rotate(-0.6deg); padding-left: 40px; padding-right: 40px">
+<span style="font: 700 13px 'Courier Prime', monospace; letter-spacing: .14em">You're in</span><h3 style="margin: 0; overflow-wrap: anywhere; font: 800 40px/0.95 'Big Shoulders Display', sans-serif; letter-spacing: 0px; font-size: 40px; font-weight: 400">OpenAI Codex LA</h3><span style="font: 700 17px 'Courier Prime', monospace">Community ambassador</span>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace">I ran 2 Codex community events across SF &amp; LA with 300+ attendees .</p><span style="font: 400 14px 'Courier Prime', monospace">[Apr 2026 - Sept 2026]</span></article>
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: #7B5E40; color: #F3EBDD; transform: rotate(1.6deg); margin-top: 18px"><div aria-hidden="true" style="position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 3px double #F3EBDD; color: #F3EBDD; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 12px/1.1 'Courier Prime', monospace; letter-spacing: .06em; mix-blend-mode: multiply; opacity: .82; right: 20px; bottom: 22px; transform: rotate(-18deg)">SCOUT</div>
+<span style="font: 700 13px 'Courier Prime', monospace; letter-spacing: .14em">Scout pass</span><h3 style="margin: 0; overflow-wrap: anywhere; font: 800 40px/0.95 'Big Shoulders Display', sans-serif; letter-spacing: .01em">G Fellows</h3><span style="font: 700 17px 'Courier Prime', monospace">VC scout</span>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace; max-width: 26ch">I meet early stage founders at UCLA and send the good ones in to pitch to a16z, pear and more.</p><span style="font: 400 14px 'Courier Prime', monospace">[Apr 2026 - June 2026]</span></article>
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: #FBFAF6; color: #151412; transform: rotate(-1.8deg); outline: 1px solid #CFCAC0; outline-offset: -10px; text-align: center; align-items: center">
+<span style="font: 400 34px/1 'Nanum Pen Script', cursive">I can't stop making</span><h3 style="margin: 0; overflow-wrap: anywhere; font: 800 40px/0.95 'Big Shoulders Display', sans-serif; letter-spacing: .01em">dating jokes</h3>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace">If you hire me, expect wordplay in every standup. I'm sorry in advance.</p><span style="font: 400 14px 'Courier Prime', monospace">[when i lock in i lock in trust]</span></article>
+<article style="box-sizing: border-box; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 14px 22px -14px rgba(0,0,0,.35); position: relative; background: #E9E6DF; color: #151412; transform: rotate(0.9deg); margin-top: 30px"><div aria-hidden="true" style="position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 3px double #2F4E8C; color: #2F4E8C; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 12px/1.1 'Courier Prime', monospace; letter-spacing: .06em; mix-blend-mode: multiply; opacity: .82; right: 2px; bottom: 6px; transform: rotate(9deg)">UNC <br>NEWS</div>
+<span style="font: 700 13px 'Courier Prime', monospace; letter-spacing: .14em">Mental Health Non profit</span><h3 style="margin: 0; overflow-wrap: anywhere; font: 800 40px/0.95 'Big Shoulders Display', sans-serif; letter-spacing: .01em">HopeThruCranes</h3><span style="font: 700 17px 'Courier Prime', monospace">Founder</span>
+<p style="margin: 0; font: 400 16px/1.45 'Courier Prime', monospace">My first baby before all this. I still am an advocate of mental health. Also got featured on the biggest local news in the Middle East!</p><span style="font: 400 14px 'Courier Prime', monospace">[2022]</span></article></div>
+</div></section>
+<section id="viral" style="padding: 96px clamp(20px, 5vw, 80px) 110px; background: #000; color: #F6F5F2; box-sizing: border-box; position: relative">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font: 400 clamp(44px, 5vw, 64px)/1 'Nanum Pen Script', cursive">I thrive on sidequests</h2><p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.5; color: #C9C6BF">"On X, I write things to make you laugh. Off X, I go on side quests because I have free will. Then I come back to X to share them. Occasionally I make a video documenting my thoughts through an analogy. That's how I tell stories."</p></div>
+<div class="mems-wrap" style="position: relative; display: flex; flex-direction: column; gap: 32px"><div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 32px 36px; padding-bottom: 12px"><a href="https://www.nbcnewyork.com/video/entertainment/the-scene/new-york-live/this-photobooth-in-greenwich-village-could-help-you-find-your-soulmate/6568749/" target="_blank" rel="noopener" aria-label="Watch the NBC New York interview about the matchmaking photobooth" style="display: block; position: relative; width: min(340px, 100%); aspect-ratio: 1 / 1.06; color: inherit; text-decoration: none"><figure style="position: absolute; margin: 0; width: 56%; background: #FDFDFB; padding: 4% 4% 5%; box-sizing: border-box; box-shadow: 0 16px 28px -12px rgba(0,0,0,.75); right: 2%; top: 3%; transform: rotate(9deg); z-index: 1">
+<img src="assets/nbc.jpg" alt="Lu holding an NBC microphone outside a taco restaurant" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover; object-position: 50% 30%">
+<div style="height: 52px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; padding-bottom: 2px; color: #151412; font: 400 19px/1 'Nanum Pen Script', cursive; text-decoration: underline; text-align: right; white-space: nowrap"><span>Watch the NBC</span><span>interview</span></div></figure><figure style="position: absolute; margin: 0; width: 56%; background: #FDFDFB; padding: 4% 4% 5%; box-sizing: border-box; box-shadow: 0 16px 28px -12px rgba(0,0,0,.75); left: 2%; top: 7%; transform: rotate(-5deg); z-index: 2">
+<img src="assets/photo-strips.jpg" alt="Two photo strips from a Greenwich Village booth: Lu's strip labelled You should meet, beside a matched stranger's strip with his face blurred" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover">
+<figcaption style="padding-top: 10px; color: #151412; font: 400 24px/1 'Nanum Pen Script', cursive; display: flex; flex-direction: column; gap: 2px; font-size: 16px"><span>[Sidequest: <br>Matchmaking photobooth]</span><span style="color: rgb(78, 74, 68)">[13 M views and a NBC street interview]</span></figcaption></figure></a></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px 72px; padding-bottom: 12px"><figure style="margin: 0; width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; transform: rotate(-3deg)">
+<div style="background: #FDFDFB; padding: 10px; display: flex; gap: 8px; box-shadow: 0 16px 28px -12px rgba(0,0,0,.75)"><video src="assets/slap.mp4" poster="assets/slap-cover.jpg" muted loop playsinline preload="auto" data-hover-video aria-label="Screen recording: a hand slaps away the X feed, then the screen reads NGMI. Lock in. Hover or tap to play." style="flex: 1; min-width: 0; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; cursor: pointer"></video></div>
+<figcaption style="color: #F6F5F2; font: 400 24px/1 'Nanum Pen Script', cursive; display: flex; flex-direction: column; gap: 2px; padding-left: 4px"><span>[Slapping Website blocker]</span><span style="font-size: 20px; color: #B9B5AD">[I need to get slapped slap to block distractions because I have no self-control]</span></figcaption></figure><figure style="margin: 0; width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; transform: rotate(2.5deg)">
+<div style="background: #FDFDFB; padding: 10px; display: flex; gap: 8px; box-shadow: 0 16px 28px -12px rgba(0,0,0,.75)"><video src="assets/burnout-journal.mp4" poster="assets/burnout-cover.jpg" controls playsinline preload="metadata" aria-label="Burnout journal: Lu talks to camera about her phone always dying" style="flex: 1; min-width: 0; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000"></video></div>
+<figcaption style="color: #F6F5F2; font: 400 24px/1 'Nanum Pen Script', cursive; display: flex; flex-direction: column; gap: 2px; padding-left: 4px"><span>[Burnout journal]</span><span style="font-size: 20px; color: #B9B5AD">[My phone is always dying, so I made a vid about it while procrastinating.]</span></figcaption></figure></div><div class="mems"><figure class="mem" style="position: absolute; left: 4%; top: 2%; z-index: 4; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(-8deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/coffee-jar.jpg" alt="A glass jar of iced coffee printed with Eat healthy, be healthy" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">making coffee</figcaption></figure><figure class="mem" style="position: absolute; left: 1%; top: 31%; z-index: 6; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(4deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/iced-coffee.jpg" alt="An iced latte seen from above on a wooden table" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">coffee addict</figcaption></figure><figure class="mem" style="position: absolute; left: 17%; top: 20%; z-index: 5; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(6deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/barista.jpg" alt="Lu making drinks behind a café counter" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">"barista" adventures</figcaption></figure><figure class="mem" style="position: absolute; right: 1%; top: 31%; z-index: 6; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(-4deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/spacex.jpg" alt="Lu sitting on a black sofa under a silver SpaceX logo" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">event: spacex</figcaption></figure><figure class="mem" style="position: absolute; right: 6%; top: 0; z-index: 4; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(7deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/dj.jpg" alt="Lu in sunglasses mixing on a DJ controller" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">djing ( i try)</figcaption></figure><figure class="mem" style="position: absolute; right: 17%; top: 17%; z-index: 5; margin: 0; width: 118px; background: #FDFDFB; padding: 7px 7px 6px; box-sizing: border-box; transform: rotate(-5deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.8)"><img src="assets/journal.jpg" alt="A handwritten journal page on a park bench, with a navy pen beside it" style="display: block; width: 100%; aspect-ratio: 46 / 62; object-fit: cover"><figcaption style="padding-top: 5px; color: #151412; font: 400 17px/1 'Nanum Pen Script', cursive; text-align: center; font-size: 18px">journaling</figcaption></figure></div></div>
+</div></section>
+<footer id="hi" style="overflow: hidden; padding: 88px clamp(20px, 5vw, 80px) 72px; background: #F6F5F2; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; font-family: &quot;Courier Prime&quot;, monospace; color: rgb(21, 20, 18); position: relative">
+<svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; pointer-events: none; left: 8%; top: 56px; width: 84px"><path d="M20 40 L30 108 L80 108 L90 40 Z M90 54 C112 54 112 86 86 86 M40 30 C34 20 46 14 40 4 M60 30 C54 20 66 14 60 4" fill="none" stroke="#151412" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span aria-hidden="true" style="position: absolute; left: calc(8% + 70px); top: 140px; font: 400 32px/1 'Nanum Pen Script', cursive; transform: rotate(-14deg)">more coffee chats</span>
+<svg viewBox="-4 0 312 106" aria-hidden="true" style="width: 300px; max-width: 80%; display: block"><path d="M1.5 5.2 L2.6 98.2" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M7.5 6.7 L7.7 98.9" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M14.0 4.7 L13.8 100.2" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M21.5 4.7 L20.6 100.5" stroke="#151412" stroke-width="5" stroke-linecap="round"></path><path d="M29.5 4.1 L29.7 98.9" stroke="#151412" stroke-width="5" stroke-linecap="round"></path><path d="M37.5 5.6 L37.3 100.3" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M44.0 5.9 L44.2 99.5" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M50.5 4.6 L49.4 100.7" stroke="#151412" stroke-width="5" stroke-linecap="round"></path><path d="M60.5 6.8 L60.4 99.4" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M67.0 4.7 L67.5 100.3" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M75.5 4.9 L76.1 101.9" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M82.5 6.3 L82.3 98.6" stroke="#151412" stroke-width="5" stroke-linecap="round"></path><path d="M93.0 6.0 L91.9 101.1" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M101.5 5.8 L102.0 100.3" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M110.0 6.8 L110.8 99.9" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M115.0 4.9 L115.6 100.3" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M123.5 6.7 L124.0 99.4" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M132.5 4.4 L131.7 98.2" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M140.0 5.2 L140.6 101.7" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M148.0 5.2 L147.2 99.1" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M155.0 4.8 L155.9 99.7" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M165.5 6.9 L166.4 98.6" stroke="#151412" stroke-width="7" stroke-linecap="round"></path><path d="M174.0 4.7 L173.4 99.9" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M180.5 4.4 L180.0 100.1" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M188.0 5.5 L188.5 100.5" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M194.0 6.3 L195.0 101.5" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M204.0 4.3 L203.8 100.5" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M210.0 4.6 L209.0 98.6" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M218.5 4.0 L217.4 98.6" stroke="#151412" stroke-width="5" stroke-linecap="round"></path><path d="M225.5 4.2 L225.8 98.8" stroke="#151412" stroke-width="3" stroke-linecap="round"></path><path d="M234.0 6.9 L234.3 100.4" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M242.0 5.5 L241.1 101.9" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M251.0 4.4 L250.5 101.0" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M260.0 4.5 L260.8 98.1" stroke="#151412" stroke-width="4" stroke-linecap="round"></path><path d="M268.0 6.7 L268.5 101.0" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M277.5 6.1 L278.4 99.0" stroke="#151412" stroke-width="7" stroke-linecap="round"></path><path d="M287.0 4.7 L286.7 100.2" stroke="#151412" stroke-width="2" stroke-linecap="round"></path><path d="M296.5 6.4 L295.8 101.9" stroke="#151412" stroke-width="7" stroke-linecap="round"></path></svg><span style="font: 700 14px 'Courier Prime', monospace; letter-spacing: .5em; margin-top: -10px"><b>seeking my next sidequest</b></span>
+<h2 style="margin: 16px 0 0; font: 400 52px/1 'Nanum Pen Script', cursive">full-time growth &amp; creative roles · spring 2027</h2>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 30px; font: 700 18px 'Courier Prime', monospace"><a href="#email" style="padding: 10px 0">Email</a><a href="#linkedin" style="padding: 10px 0">LinkedIn</a><a href="#x" style="padding: 10px 0">X</a></div>
+</footer></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phase = 'idle', stream = null, live = false, timers = [];
+  function wait(ms) { return new Promise(function (r) { timers.push(setTimeout(r, ms)); }); }
+  function stop() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+  function setPhase(p) {
+    phase = p;
+    var open = p === 'opening' || p === 'shooting';
+    $('curtain').style.transform = open ? 'translateX(90%)' : 'translateX(0)';
+    $('booth-cam').style.display = open && live ? 'block' : 'none';
+    if (!open) $('lastImg').hidden = true;
+    $('startBtn').textContent = p === 'done' ? 'again' : open ? 'smile' : p === 'developing' ? 'wait' : 'start';
+    $('waitWrap').hidden = p !== 'idle';
+    $('buildWrap').hidden = p === 'idle' || p === 'done';
+    $('doneWrap').hidden = p !== 'done';
+    $('shotLabel').textContent = p === 'opening' ? 'Get ready' : '';
+  }
+  function note(t) { $('note').textContent = t || ''; $('noteWrap').hidden = !t; }
+  function doodle(x, i, W, H) {
+    x.strokeStyle = '#111'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round';
+    var cx = W / 2, cy = H / 2 + 12, L = function (f) { x.beginPath(); f(); x.stroke(); };
+    L(function () { x.ellipse(cx, cy, 92, 118, 0, 0, 7); });
+    L(function () { x.moveTo(cx - 70, cy - 90); x.bezierCurveTo(cx - 40, cy - 150, cx + 40, cy - 150, cx + 80, cy - 80); });
+    var eye = function (ex, k) { L(function () { if (k === 'dot') x.arc(ex, cy - 22, 5, 0, 7); else if (k === 'ring') x.arc(ex, cy - 22, 14, 0, 7); else if (k === 'shut') { x.moveTo(ex - 14, cy - 20); x.lineTo(ex + 14, cy - 20); } else { x.moveTo(ex - 14, cy - 14); x.lineTo(ex, cy - 28); x.lineTo(ex + 14, cy - 14); } }); };
+    var kinds = [['dot', 'dot'], ['ring', 'ring'], ['shut', 'dot'], ['up', 'up']][i];
+    eye(cx - 36, kinds[0]); eye(cx + 36, kinds[1]);
+    L(function () { if (i === 0) x.arc(cx, cy + 30, 34, 0.2, Math.PI - 0.2); else if (i === 1) x.ellipse(cx, cy + 50, 16, 22, 0, 0, 7); else if (i === 2) { x.moveTo(cx - 28, cy + 46); x.quadraticCurveTo(cx + 10, cy + 62, cx + 34, cy + 36); } else { x.moveTo(cx - 36, cy + 32); x.lineTo(cx + 36, cy + 32); x.arc(cx, cy + 32, 36, 0, Math.PI); } });
+  }
+  function snap(i) {
+    var W = 480, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'), v = $('booth-cam');
+    if (live && v.videoWidth) {
+      var s = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * s, h = v.videoHeight * s;
+      x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); x.restore();
+    } else { x.fillStyle = '#A3A19B'; x.fillRect(0, 0, W, H); doodle(x, i, W, H); }
+    var d = x.getImageData(0, 0, W, H), p = d.data;
+    for (var k = 0; k < p.length; k += 4) { var g = 0.3 * p[k] + 0.59 * p[k + 1] + 0.11 * p[k + 2]; g = (g - 128) * 1.45 + 128 + (Math.random() - 0.5) * 40; g = g < 0 ? 0 : g > 255 ? 255 : g; p[k] = p[k + 1] = p[k + 2] = g; }
+    x.putImageData(d, 0, 0); return c;
+  }
+  function compose(frames) {
+    var c = document.createElement('canvas'), M = 30, G = 22, FW = 480, FH = 400; c.width = FW + 2 * M; c.height = M + 4 * FH + 3 * G + 120;
+    var x = c.getContext('2d'); x.fillStyle = '#0E0E0D'; x.fillRect(0, 0, c.width, c.height);
+    frames.forEach(function (f, i) { var y = M + i * (FH + G); x.fillStyle = '#D9D8D3'; x.fillRect(M - 2, y - 2, FW + 4, FH + 4); x.drawImage(f, M, y); });
+    var y = M + 4 * FH + 3 * G; x.fillStyle = '#F6F5F2'; x.textAlign = 'center';
+    x.font = '800 46px "Big Shoulders Display", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '8px'; x.fillText('LU ZHANG', c.width / 2 + 4, y + 62);
+    if ('letterSpacing' in x) x.letterSpacing = '4px'; x.font = '16px "Courier Prime", monospace';
+    x.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase(), c.width / 2, y + 92);
+    return c.toDataURL('image/jpeg', 0.92);
+  }
+  var slots = document.querySelectorAll('.slotImg'), stripUrl = '';
+  async function start() {
+    if (phase === 'opening' || phase === 'shooting' || phase === 'developing') return;
+    note(''); live = false; slots.forEach(function (s) { s.hidden = true; s.removeAttribute('src'); });
+    setPhase('opening');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false });
+      var v = $('booth-cam'); v.srcObject = stream; await v.play(); live = true; setPhase('opening');
+    } catch (e) { note('No camera allowed, so the booth drew you instead.'); }
+    await wait(800);
+    var frames = [];
+    for (var i = 0; i < 4; i++) {
+      phase = 'shooting'; $('shotLabel').textContent = 'Photo ' + (i + 1) + ' of 4';
+      for (var n = 3; n >= 1; n--) { $('count').textContent = n; await wait(650); }
+      $('count').textContent = '';
+      var f = snap(i); frames.push(f); var u = f.toDataURL('image/jpeg', 0.8);
+      slots[i].src = u; slots[i].hidden = false;
+      if (!live) { $('lastImg').src = u; $('lastImg').hidden = false; }
+      $('flash').style.opacity = reduce ? 0.5 : 1; await wait(140); $('flash').style.opacity = 0; await wait(420);
+    }
+    stop(); setPhase('developing'); $('waitText').textContent = 'developing...';
+    stripUrl = compose(frames); await wait(1200);
+    $('stripImg').src = stripUrl; setPhase('done');
+  }
+  function download() {
+    if (!stripUrl) return;
+    var a = document.createElement('a'); a.href = stripUrl; a.download = 'lu-zhang-photo-strip.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'start') start(); else if (b.dataset.act === 'download') download();
+  });
+  document.querySelectorAll('[data-hover-video]').forEach(function (v) {
+    var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    v.addEventListener('mouseenter', play);
+    v.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
+    v.addEventListener('click', function () { if (v.paused) play(); else v.pause(); });
+  });
+  setPhase('idle');
+})();
+</script>
+</body>
+</html>
